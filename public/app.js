@@ -10,19 +10,14 @@ const app = {
             fromName: ''
         },
         recipients: [
-            { fullName: '', companyName: '', role: '', hrName: '', email: '', jobLink: '', customTemplate: '' }
-        ],
-        template: {
-            subject: 'Request for an Interview Opportunity - {{role}} at {{companyName}}',
-            body: '' // Loaded from HTML default
-        }
+            { companyName: '', role: '', hrName: '', email: '', jobLink: '', subject: '', emailBody: '' }
+        ]
     },
 
     init() {
         this.cacheDOM();
         this.bindEvents();
         this.renderRecipients();
-        this.state.template.body = this.dom.tplBody.value;
     },
 
     cacheDOM() {
@@ -41,8 +36,10 @@ const app = {
             testSmtpBtn: document.getElementById('test-smtp-btn'),
             smtpStatus: document.getElementById('smtp-status'),
             
-            tplSubject: document.getElementById('tpl-subject'),
-            tplBody: document.getElementById('tpl-body'),
+            emailDialog: document.getElementById('email-dialog'),
+            emailDialogTo: document.getElementById('email-dialog-to'),
+            emailSubject: document.getElementById('email-subject'),
+            emailBody: document.getElementById('email-body'),
             recipientsBody: document.getElementById('recipients-body'),
             addRowBtn: document.getElementById('add-row-btn'),
             importExcel: document.getElementById('import-excel'),
@@ -82,13 +79,13 @@ const app = {
             this.selectAttachment();
         };
 
-        // Auto-save template changes to state
-        this.dom.tplSubject.onchange = (e) => this.state.template.subject = e.target.value;
-        this.dom.tplBody.onchange = (e) => this.state.template.body = e.target.value;
+        document.getElementById('email-save-btn').onclick = () => this.saveEmail();
+        document.getElementById('email-cancel-btn').onclick = () => this.dom.emailDialog.close();
     },
 
     navTo(step) {
         if (step !== 1 && !this.validateSmtp()) return;
+        if (step === 3 && !this.validateAttachment()) return;
         if (step === 3 && (this.importingExcel || !this.validateRecipients())) return;
         Object.values(this.dom.sections).forEach(s => s.classList.add('d-none'));
         Object.values(this.dom.btns).forEach(b => b.classList.remove('active'));
@@ -188,6 +185,16 @@ const app = {
         return issues;
     },
 
+    validateAttachment() {
+        if (this.state.attachment) return true;
+        this.navTo(2);
+        this.dom.attachmentStatus.textContent = 'Upload your PDF resume before continuing. It is required.';
+        this.dom.attachmentStatus.classList.add('text-danger');
+        this.dom.attachmentInput.scrollIntoView({ block: 'center' });
+        this.dom.attachmentInput.focus();
+        return false;
+    },
+
     validateRecipients() {
         if (!this.showRecipientIssues().length) return true;
         this.navTo(2);
@@ -198,6 +205,7 @@ const app = {
     selectAttachment() {
         const file = this.dom.attachmentInput.files[0];
         this.state.attachment = null;
+        this.dom.attachmentStatus.classList.remove('text-danger');
         this.dom.removeAttachmentBtn.classList.add('d-none');
         this.dom.attachmentStatus.textContent = 'No PDF selected.';
         if (!file) return;
@@ -234,12 +242,12 @@ const app = {
             ]));
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><input type="text" class="form-control form-control-sm" value="${r.fullName}" oninput="app.updateRecipient(${idx}, 'fullName', this.value)"></td>
                 <td><input type="text" class="form-control form-control-sm" value="${r.companyName}" oninput="app.updateRecipient(${idx}, 'companyName', this.value)"></td>
                 <td><input type="text" class="form-control form-control-sm" value="${r.role}" oninput="app.updateRecipient(${idx}, 'role', this.value)"></td>
                 <td><input type="text" class="form-control form-control-sm" value="${r.hrName}" oninput="app.updateRecipient(${idx}, 'hrName', this.value)"></td>
                 <td><input type="email" class="form-control form-control-sm" value="${r.email}" oninput="app.updateRecipient(${idx}, 'email', this.value)"></td>
                 <td><input type="text" class="form-control form-control-sm" value="${r.jobLink}" oninput="app.updateRecipient(${idx}, 'jobLink', this.value)"></td>
+                <td><button type="button" class="btn btn-sm btn-outline-primary text-nowrap" onclick="app.viewEmail(${idx})">View Email</button></td>
                 <td>
                     <button class="btn btn-sm btn-outline-danger" onclick="app.removeRecipient(${idx})">×</button>
                 </td>
@@ -254,8 +262,27 @@ const app = {
     },
 
     addRecipientRow() {
-        this.state.recipients.push({ fullName: '', companyName: '', role: '', hrName: '', email: '', jobLink: '', customTemplate: '' });
+        this.state.recipients.push({ companyName: '', role: '', hrName: '', email: '', jobLink: '', subject: '', emailBody: '' });
         this.renderRecipients();
+    },
+
+    viewEmail(idx) {
+        const recipient = this.state.recipients[idx];
+        this.editingRecipient = idx;
+        this.dom.emailDialogTo.textContent = `Row ${idx + 1}${recipient.email ? ' - To: ' + recipient.email : ''}`;
+        this.dom.emailSubject.value = recipient.subject;
+        this.dom.emailBody.value = recipient.emailBody;
+        this.dom.emailDialog.showModal();
+    },
+
+    saveEmail() {
+        const recipient = this.state.recipients[this.editingRecipient];
+        if (recipient) {
+            recipient.subject = this.dom.emailSubject.value;
+            recipient.emailBody = this.dom.emailBody.value;
+            this.showRecipientIssues();
+        }
+        this.dom.emailDialog.close();
     },
 
     removeRecipient(idx) {
@@ -289,10 +316,7 @@ const app = {
     renderTemplate(recipient) {
         const data = {
             ...recipient,
-            yourName: document.getElementById('from-name').value,
-            currentCompanyName: document.getElementById('current-company-name').value,
-            currentRole: document.getElementById('current-role').value,
-            phoneNumber: document.getElementById('phone-number').value
+            yourName: document.getElementById('from-name').value
         };
         const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -315,14 +339,19 @@ const app = {
             });
         };
 
+        // Plain-text bodies (typed or pasted from Excel) keep their line breaks.
+        const body = /<[a-z!/][^>]*>/i.test(recipient.emailBody)
+            ? recipient.emailBody
+            : escapeHtml(recipient.emailBody).replace(/\r?\n/g, '<br>');
         return {
-            subject: replace(this.state.template.subject),
-            html: replace(recipient.customTemplate || this.state.template.body, true)
+            subject: replace(recipient.subject),
+            html: replace(body, true)
         };
     },
 
     async sendBatch() {
         if (!this.validateSmtp()) return;
+        if (!this.validateAttachment()) return;
         if (this.importingExcel || !this.validateRecipients()) return;
         const config = this.getSmtpConfig();
         const rawRecipients = this.state.recipients.filter(r => r.email);

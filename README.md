@@ -11,9 +11,9 @@ You do not need to install this repository to use the website. Open the link and
 Have these ready:
 
 - Your sending email address and an SMTP app password.
-- Your name, current company, current role, and phone number.
-- The recipients' email addresses and job details, entered manually or in an Excel file.
-- An optional PDF resume, no larger than 2 MB.
+- Your name (used as the From Name).
+- An Excel file with each HR contact's email address, job details, email subject, and email body.
+- A PDF resume, no larger than 2 MB. It is required to continue to Review & Send.
 
 Start with a campaign addressed to yourself to check the email layout, job link, and attachment before contacting others.
 
@@ -47,51 +47,35 @@ Once the test succeeds, click **Next: Campaign Builder**.
 
 ## 2. Campaign Builder
 
-### Fill in Your Details
+### Write each email
 
-Enter **Current Company**, **Current Role**, and **Phone Number**. These values are shared across the campaign. If the default description of your experience does not apply, edit the body template before sending.
+Each recipient has their own **Subject** and **Email Body**, stored in the Excel file (or typed in the app). In the Recipients list, click **View Email** on a row to open a dialog where you can read and edit that row's subject and body, then click **Save**.
 
-### Customize the email
-
-Edit **Subject Template** and **Body Template (HTML)**. The default body asks for a referral and mentions an attached resume.
+The body can be HTML or plain text. Use `<br>` for line breaks in HTML. A body with no HTML tags keeps its line breaks. These placeholders are filled in when sending:
 
 | Placeholder | Value comes from |
 | --- | --- |
-| `{{fullName}}` | Recipient row: Full Name |
 | `{{companyName}}` | Recipient row: Company |
 | `{{role}}` | Recipient row: Role |
 | `{{hrName}}` | Recipient row: HR Name |
 | `{{jobLink}}` | Recipient row: Job Link |
 | `{{yourName}}` | SMTP Config: From Name |
-| `{{currentCompanyName}}` | Your Details: Current Company |
-| `{{currentRole}}` | Your Details: Current Role |
-| `{{phoneNumber}}` | Your Details: Phone Number |
 
-Use `<br>` for a line break and `<br><br>` between paragraphs. The body is HTML; plain newlines alone may not create line breaks in email clients.
-
-To show a clickable alias instead of a long URL, use:
-
-```html
-<a href="{{jobLink}}" target="_blank" rel="noopener noreferrer">JobLink</a>
-```
-
-The default template already includes this link. Enter the actual job URL in each recipient's **Job Link** field. Links without a protocol get `https://` added; only HTTP and HTTPS links are accepted. Spaces inside placeholders, such as `{{jobLink  }}`, are supported.
-
-Fill in the values used by your template. Known placeholders with blank values become empty text; unknown placeholder names remain visible. Review the final wording before sending.
+Unknown placeholder names remain visible. Every row needs a subject and a body before you can continue.
 
 ### Attach your PDF resume
 
-1. Under **PDF attachment (optional)**, choose a PDF up to **2 MB**.
+1. Under **PDF attachment (required)**, choose a PDF up to **2 MB**.
 2. Confirm the filename shown below the field.
 3. Use **Remove attachment** or choose another file to change it.
 
-One selected PDF is attached to **every email in the batch**. It is not a per-recipient attachment. If you do not attach a resume, remove the sentence saying it is attached from your email template.
+One selected PDF is attached to **every email in the batch**. It is not a per-recipient attachment. Make sure your email bodies mention the attached resume.
 
 ### Add recipients manually
 
-Fill the table with **Full Name**, **Company**, **Role**, **HR Name**, **Email**, and **Job Link**. Use **+ Add Recipient** for more rows and the remove button to delete a row.
+Fill the table with **Company**, **Role**, **HR Name**, **HR Email**, and **Job Link**, then click **View Email** to write the subject and body. Use **+ Add Recipient** for more rows and the remove button to delete a row.
 
-Every retained row needs a valid email address. Remove unused blank rows. Duplicate email addresses and invalid job links must be corrected before proceeding.
+Every retained row needs a valid HR email address, a subject, and a body. Remove unused blank rows. Duplicate email addresses and invalid job links must be corrected before proceeding.
 
 ### Import recipients from Excel
 
@@ -99,14 +83,16 @@ Every retained row needs a valid email address. Remove unused blank rows. Duplic
 2. Open the file in Excel or another compatible spreadsheet editor.
 3. Keep the first-row column headings and add one recipient per row:
 
-   | Full Name | Company | Role | HR Name | Email | Job Link |
-   | --- | --- | --- | --- | --- | --- |
-   | Alex Example | Example Company | Frontend Developer | Alex | alex@example.com | https://example.com/jobs/frontend |
+   | Company | Role | HR Name | HR Email | Job Link | Subject | Email Body |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | Example Company | Frontend Developer | Alex | alex@example.com | https://example.com/jobs/frontend | Interview request - Frontend Developer | Hello Alex,<br><br>... |
+
+   **HR Email** is the recipient's address (an older "Email" heading is still accepted); **Email Body** is the message text.
 
    This is an illustrative row; replace it with your own recipient information.
 
 4. Save the workbook as `.xlsx` or `.xls`.
-5. Choose it under **Import Excel recipient list**.
+5. Choose it in the highlighted **Import Excel recipient list** box.
 6. **Check all imported rows in the Recipients table.** You can edit or remove them there. Fix the validation messages before continuing.
 7. Click **Next: Review & Send** only after checking the list.
 
@@ -115,24 +101,25 @@ Import never sends emails automatically and does not advance to the next step.
 Excel import rules:
 
 - Maximum file size: **2 MB**; maximum recipient rows: **1,000**. The workbook range must stay within 1,001 rows including the heading and 100 columns.
-- All six column headings must appear exactly once in the first row. Column order can change; capitalization and surrounding spaces are ignored.
+- The five recipient headings must appear exactly once in the first row. **Subject** and **Email Body** are optional headings; if absent, those cells stay empty and rows are flagged until you add text with **View Email**. Column order can change; capitalization and surrounding spaces are ignored.
 - The app uses the sheet named **Recipients**, or the first sheet if that name is absent. Other sheets are not imported.
-- Completely blank recipient rows are skipped. Use plain values: formulas in recipient columns are rejected.
+- Completely blank recipient rows are skipped, including empty rows between filled rows (for example data in rows 2 and 4 with row 3 empty). The column headings must be in row 1. Extra columns, such as an old Full Name column, are ignored.
+- Use plain values: formulas in recipient columns are rejected.
 - **A successful import replaces the current recipient list.** Export existing edits first if you need to keep them.
 - An unreadable, empty, or structurally invalid workbook leaves the previous list intact. Rows with invalid email addresses still appear for correction.
 - Importing 1,000 recipients does not send 1,000 emails: the separate per-run sending limit still applies.
 
 ### Export and reuse your list
 
-Click **Export Recipients** to download the table as `recipients.xlsx`. The export contains the six recipient columns, including edits made in the app. Keep this file locally and import it on your next visit.
+Click **Export Recipients** to download the table as `recipients.xlsx`. The export contains all seven columns, including edits made in the app. Keep this file locally and import it on your next visit.
 
-The export does not include SMTP credentials, sender details, email templates, the PDF, or sending results.
+The export does not include SMTP credentials, the PDF, or sending results.
 
 ## 3. Review & Send
 
 1. Check the recipient count.
-2. Read the rendered subject and body. **The preview shows only the first recipient**, so check other rows' data in Campaign Builder as well.
-3. Check the PDF filename, if attached.
+2. Read the rendered subject and body. **The preview shows only the first recipient**, so check other rows with **View Email** in Campaign Builder as well.
+3. Check the PDF filename.
 4. Set **Max Emails per Run** and **Delay between (ms)**.
 5. Click **Send Emails Now** once and keep the page open while waiting for results.
 
@@ -170,7 +157,7 @@ To send the remaining recipients, remove the already-sent rows from the current 
 
 The app does not implement saved campaigns, browser persistence, account login, sending history, or automatic morning schedules. Treat refresh or closing the page as losing the current form data and selected PDF.
 
-On your next visit, enter your SMTP and sender details, import your saved Excel file, reselect your PDF, check your template and recipients, then send manually.
+On your next visit, enter your SMTP details, import your saved Excel file, reselect your PDF, check your recipients and their emails, then send manually.
 
 ## Privacy and responsible use
 
@@ -189,8 +176,9 @@ On your next visit, enter your SMTP and sender details, import your saved Excel 
 | SMTP authentication failed | Confirm the sending account and its app password. If unavailable, check account restrictions in Google's linked instructions. |
 | `ECONNRESET`, `ESOCKET`, or connection timeout | Check SMTP settings and provider/network restrictions. Gmail can also use port 587 with Secure unchecked; the backend uses STARTTLS and can try the alternate Gmail port before sending. |
 | Certificate error | A proxy or security tool may be inspecting the connection. For a local deployment, ask your network administrator about the approved certificate. For the hosted app, inspect Vercel's function logs. Do not disable certificate validation. |
-| Excel import fails | Use the downloaded template, retain all six headings, use values instead of formulas, and check file and row limits. |
+| Excel import fails | Use the downloaded template, retain the five recipient headings, use values instead of formulas, and check file and row limits. |
 | Duplicate or invalid recipient | Edit or remove the flagged table row before clicking Next. |
+| Next: Review & Send does not open | Choose a PDF resume under **PDF attachment**; it is required. Also fix any row messages shown above the table. |
 | PDF rejected | Choose an actual, non-empty PDF under the 2 MB limit. Renaming another file to `.pdf` does not convert it. |
 | Batch waiting-time error | Reduce Max Emails per Run or the delay. Try 10 emails with a 15-second delay. |
 | Request times out or results do not appear | Check Sent mail before retrying, then use a smaller batch. A timeout does not prove that nothing was sent. |

@@ -41,3 +41,22 @@ body {
 .form-control-sm {
     font-size: 0.85rem;
 }
+
+.import-box {
+    background: #eef4ff;
+    border: 2px dashed #0d6efd;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
+}
+
+.import-box:focus-within {
+    background: #e2edff;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.3);
+}
+
+.import-title {
+    color: #0a58ca;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
