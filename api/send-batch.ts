@@ -24,8 +24,8 @@ export default async function handler(req: Request, res: Response) {
   }
 
   // Basic safety caps
-  if ([smtpConfig.user, smtpConfig.pass, smtpConfig.fromName].some(value => typeof value !== 'string' || !value.trim())) {
-    return res.status(400).json({ ok: false, error: 'Username, App Password, and From Name are required.' });
+  if ([smtpConfig.user, smtpConfig.pass].some(value => typeof value !== 'string' || !value.trim())) {
+    return res.status(400).json({ ok: false, error: 'Username and App Password are required.' });
   }
 
   if (messages.length > 20) {
@@ -55,7 +55,7 @@ export default async function handler(req: Request, res: Response) {
   }
 
   let transporter;
-  const from = `${smtpConfig.fromName || smtpConfig.user} <${smtpConfig.fromEmail || smtpConfig.user}>`;
+  const from = smtpConfig.fromEmail || smtpConfig.user;
   const results = [];
 
   try {

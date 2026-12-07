@@ -11,7 +11,6 @@ You do not need to install this repository to use the website. Open the link and
 Have these ready:
 
 - Your sending email address and an SMTP app password.
-- Your name (used as the From Name).
 - An Excel file with each HR contact's email address, job details, email subject, and email body.
 - A PDF resume, no larger than 2 MB. It is required to continue to Review & Send.
 
@@ -19,18 +18,15 @@ Start with a campaign addressed to yourself to check the email layout, job link,
 
 ## 1. SMTP Config
 
-For a Gmail account, enter:
+The app connects to Gmail (`smtp.gmail.com`, port 465); the host and port are fixed and not shown. Enter:
 
 | Field | Value |
 | --- | --- |
-| SMTP Host | `smtp.gmail.com` |
-| Port | `465` |
 | Username (Email) | Your full Gmail address |
 | App Password | The app password generated for that same Google account |
 | Secure (SSL/TLS) | Checked |
-| From Name | Your name as recipients should see it |
 
-**Username, App Password, and From Name are required.** From Name also supplies `{{yourName}}` in the email template.
+**Username and App Password are required.** Emails are sent from your Gmail address, so recipients see that address as the sender. Write your name in each email body.
 
 ### Generate a Google App Password
 
@@ -59,7 +55,6 @@ The body can be HTML or plain text. Use `<br>` for line breaks in HTML. A body w
 | `{{role}}` | Recipient row: Role |
 | `{{hrName}}` | Recipient row: HR Name |
 | `{{jobLink}}` | Recipient row: Job Link |
-| `{{yourName}}` | SMTP Config: From Name |
 
 Unknown placeholder names remain visible. Every row needs a subject and a body before you can continue.
 
@@ -172,9 +167,9 @@ On your next visit, enter your SMTP details, import your saved Excel file, resel
 
 | Problem | What to do |
 | --- | --- |
-| Required-field message | Fill in Username, App Password, and From Name; check the SMTP host and port. |
+| Required-field message | Fill in Username and App Password. |
 | SMTP authentication failed | Confirm the sending account and its app password. If unavailable, check account restrictions in Google's linked instructions. |
-| `ECONNRESET`, `ESOCKET`, or connection timeout | Check SMTP settings and provider/network restrictions. Gmail can also use port 587 with Secure unchecked; the backend uses STARTTLS and can try the alternate Gmail port before sending. |
+| `ECONNRESET`, `ESOCKET`, or connection timeout | Check provider/network restrictions. The backend can try Gmail's alternate port (587) automatically before sending. |
 | Certificate error | A proxy or security tool may be inspecting the connection. For a local deployment, ask your network administrator about the approved certificate. For the hosted app, inspect Vercel's function logs. Do not disable certificate validation. |
 | Excel import fails | Use the downloaded template, retain the five recipient headings, use values instead of formulas, and check file and row limits. |
 | Duplicate or invalid recipient | Edit or remove the flagged table row before clicking Next. |

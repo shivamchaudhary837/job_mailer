@@ -6,19 +6,19 @@ export default async function handler(req: Request, res: Response) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { host, port, secure, user, pass, fromName } = req.body || {};
+  const { host, port, secure, user, pass } = req.body || {};
 
-  if (!host || !port || [user, pass, fromName].some(value => typeof value !== 'string' || !value.trim())) {
-    return res.status(400).json({ ok: false, error: 'SMTP host, port, Username, App Password, and From Name are required.' });
+  if (!host || !port || [user, pass].some(value => typeof value !== 'string' || !value.trim())) {
+    return res.status(400).json({ ok: false, error: 'SMTP host, port, Username, and App Password are required.' });
   }
 
-  const config: SmtpConfig = { host, port, secure, user, pass, fromName };
+  const config: SmtpConfig = { host, port, secure, user, pass };
   let transporter;
 
   try {
     transporter = await createVerifiedTransporter(config);
     await transporter.sendMail({
-      from: { name: fromName.trim(), address: user.trim() },
+      from: user.trim(),
       to: user.trim(),
       subject: 'Job Mailer Test',
       text: 'This is a test email from the Job Outreach Mailer app. Your SMTP configuration is working!',

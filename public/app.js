@@ -6,8 +6,7 @@ const app = {
             port: 465,
             secure: true,
             user: '',
-            pass: '', // Memory only
-            fromName: ''
+            pass: '' // Memory only
         },
         recipients: [
             { companyName: '', role: '', hrName: '', email: '', jobLink: '', subject: '', emailBody: '' }
@@ -123,7 +122,7 @@ const app = {
     },
 
     validateSmtp() {
-        for (const id of ['smtp-user', 'smtp-pass', 'from-name']) {
+        for (const id of ['smtp-user', 'smtp-pass']) {
             const input = document.getElementById(id);
             input.setCustomValidity(input.value.trim() ? '' : 'Please fill out this field.');
             input.oninput = () => input.setCustomValidity('');
@@ -136,12 +135,11 @@ const app = {
 
     getSmtpConfig() {
         return {
-            host: document.getElementById('smtp-host').value,
-            port: parseInt(document.getElementById('smtp-port').value),
+            host: this.state.smtp.host,
+            port: this.state.smtp.port,
             secure: document.getElementById('smtp-secure').checked,
             user: document.getElementById('smtp-user').value,
-            pass: document.getElementById('smtp-pass').value,
-            fromName: document.getElementById('from-name').value
+            pass: document.getElementById('smtp-pass').value
         };
     },
 
@@ -315,8 +313,7 @@ const app = {
 
     renderTemplate(recipient) {
         const data = {
-            ...recipient,
-            yourName: document.getElementById('from-name').value
+            ...recipient
         };
         const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
